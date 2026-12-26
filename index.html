@@ -1,403 +1,584 @@
-<style>
-  /* ====== 4. FAKE GOOGLE (AUDIENCE MODE - ORIGINAL LOOK) ====== */
-  #google-screen {
-    background: #fff;
-    color: #202124;
-    overflow-y: auto;
-    user-select: text;
-    -webkit-user-select: text;
-  }
-  .g-topbar {
-    padding: 14px 16px 8px;
-    background: #fff;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    border-bottom: 1px solid #ebebeb;
-  }
-  .g-logo-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-  }
-  .g-logo-sm {
-    font-size: 28px;
-    font-weight: 500;
-    letter-spacing: -1px;
-    cursor: pointer;
-  }
-  .g-avatar {
-    width: 30px; height: 30px; border-radius: 50%;
-    background: #5f6368; color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 500;
-  }
-  .g-blue { color: #4285F4; }
-  .g-red { color: #EA4335; }
-  .g-yellow { color: #FBBC05; }
-  .g-green { color: #34A853; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Google</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@700&family=Permanent+Marker&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Roboto', sans-serif;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            overflow-x: hidden;
+        }
 
-  .g-search-box {
-    width: 100%;
-    height: 46px;
-    border: 1px solid #dadce0;
-    border-radius: 24px;
-    display: flex;
-    align-items: center;
-    padding: 0 14px;
-    background: #fff;
-    box-shadow: 0 2px 6px rgba(32,33,36,0.12);
-  }
-  .g-search-box input {
-    flex: 1;
-    border: none;
-    outline: none;
-    font-size: 16px;
-    background: #fff !important;
-    color: #202124 !important;
-    -webkit-text-fill-color: #202124 !important;
-  }
-  .g-search-box input:-webkit-autofill,
-  .g-search-box input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
-    -webkit-text-fill-color: #202124 !important;
-  }
-  .g-search-btn {
-    background: none; border: none;
-    color: #4285F4; font-size: 20px;
-    cursor: pointer; padding: 4px 6px;
-  }
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            flex-direction: column;
+            background-size: cover;
+            background-position: center;
+        }
+        .screen.active { display: flex; }
 
-  .g-tabs {
-    display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    padding: 10px 16px 0;
-    font-size: 14px;
-    color: #5f6368;
-    border-bottom: 1px solid #ebebeb;
-    background: #fff;
-  }
-  .g-tab {
-    padding-bottom: 10px;
-    white-space: nowrap;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-  }
-  .g-tab.active {
-    color: #202124;
-    font-weight: 500;
-    border-bottom-color: #202124;
-  }
+        /* Secret Tap Zone */
+        #secret-settings-zone {
+            position: fixed;
+            top: 0; left: 0;
+            width: 72px; height: 72px;
+            z-index: 9999;
+        }
 
-  .g-loc-bar {
-    padding: 9px 16px;
-    font-size: 13px;
-    color: #5f6368;
-    border-bottom: 8px solid #f1f3f4;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+        /* Peek Notification Banner */
+        #peek-notification {
+            position: fixed;
+            top: -120px;
+            left: 5%;
+            width: 90%;
+            background: rgba(25, 25, 25, 0.94);
+            color: #fff;
+            padding: 14px 18px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            z-index: 9998;
+            transition: top 0.35s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        #peek-notification.show { top: 20px; }
+        .notif-icon {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            background: #4285F4;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 18px;
+        }
 
-  .g-home {
-    display: flex; flex-direction: column;
-    align-items: center;
-    padding: 96px 18px 24px;
-    min-height: 100%;
-  }
-  .g-logo {
-    font-size: 48px; font-weight: 500;
-    letter-spacing: -1.5px; margin-bottom: 24px;
-  }
-  .g-buttons {
-    margin-top: 22px; display: flex; gap: 12px;
-  }
-  .g-buttons button {
-    background: #f8f9fa; border: 1px solid #dadce0;
-    border-radius: 6px; color: #3c4043;
-    font-size: 14px; padding: 9px 16px;
-  }
+        /* ====== LOCK SCREEN ====== */
+        #lock-screen {
+            background: #111;
+            color: #fff;
+            justify-content: space-between;
+            align-items: center;
+            padding: 70px 20px 30px;
+            user-select: none;
+            position: relative;
+        }
+        #lock-clock { font-size: 76px; font-weight: 300; line-height: 1; text-align: center; }
+        #lock-date { font-size: 18px; margin-top: 8px; text-align: center; }
+        #lock-peek-zone { position: absolute; top: 0; right: 0; width: 100px; height: 100px; z-index: 50; }
+        #swipe-up-zone { width: 100%; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+        .home-bar { width: 130px; height: 5px; background: rgba(255,255,255,0.85); border-radius: 10px; margin-top: 8px; }
 
-  #g-results { display: none; width: 100%; padding-bottom: 40px; }
-  .g-panel { padding: 14px 16px; border-bottom: 8px solid #f1f3f4; }
-  .g-panel-title { font-size: 26px; font-weight: 500; color: #202124; line-height: 1.2; }
-  .g-panel-sub { font-size: 14px; color: #5f6368; margin: 4px 0 12px; }
+        /* ====== MENU SCREEN ====== */
+        #menu-screen { background: #1a1a1a; position: relative; user-select: none; }
+        #menu-center-swipe-zone { position: absolute; top: 25%; left: 10%; width: 80%; height: 45%; z-index: 10; }
+        #menu-gallery-zone { position: absolute; bottom: 0; left: 25%; width: 50%; height: 100px; z-index: 20; }
 
-  .g-media-strip {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    border-radius: 14px;
-    padding-bottom: 4px;
-  }
-  .g-hero-img {
-    width: 72%;
-    min-width: 240px;
-    height: 290px;
-    object-fit: cover;
-    object-position: top center;
-    border-radius: 14px;
-    flex-shrink: 0;
-    background: #f1f3f4;
-  }
-  .g-side-img {
-    width: 44%;
-    min-width: 150px;
-    height: 290px;
-    object-fit: cover;
-    object-position: top center;
-    border-radius: 14px;
-    flex-shrink: 0;
-    background: #f1f3f4;
-  }
-  .g-cards-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .g-mini-card {
-    border: 1px solid #dadce0;
-    border-radius: 14px;
-    padding: 12px;
-    background: #fff;
-  }
-  .g-mini-card .k { font-size: 12px; color: #5f6368; }
-  .g-mini-card .v { font-size: 15px; font-weight: 500; color: #202124; margin-top: 4px; }
+        /* ====== GALLERY ====== */
+        #gallery-screen { background: #121212; color: #fff; user-select: none; }
+        .gallery-header { padding: 16px; display: flex; align-items: center; justify-content: space-between; background: #1e1e1e; border-bottom: 1px solid #333; }
+        .btn-back { background: none; border: none; color: #fff; font-size: 22px; padding: 4px 10px; cursor: pointer; }
+        .folders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 16px; }
+        .folder-card { background: #1e1e1e; border-radius: 12px; overflow: hidden; border: 1px solid #2c2c2c; }
+        .folder-thumb { height: 120px; background: #2b2b2b center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .folder-info { padding: 10px 12px; display: flex; justify-content: space-between; font-size: 14px; }
+        #folder-view { display: none; flex-direction: column; flex: 1; }
+        .photos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; }
+        .photo-item { aspect-ratio: 1/1; background: #222 center/cover no-repeat; position: relative; }
+        .photo-item.selected::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; background: #1a73e8; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 
-  .g-web-result { padding: 14px 16px; border-bottom: 1px solid #ebebeb; }
-  .g-web-url { font-size: 12px; color: #202124; margin-bottom: 3px; }
-  .g-web-title { font-size: 18px; color: #1a0dab; margin-bottom: 5px; font-weight: 400; }
-  .g-web-snippet { font-size: 14px; color: #4d5156; line-height: 1.48; }
+        #photo-viewer { display: none; position: fixed; inset: 0; background: #000; z-index: 500; flex-direction: column; }
+        .viewer-header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.7); color: #fff; }
+        .viewer-body { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        #viewer-img, #slate-canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-  .g-images-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    padding: 14px 16px;
-  }
-  .g-images-grid img {
-    width: 100%;
-    height: 190px;
-    object-fit: cover;
-    object-position: top center;
-    border-radius: 10px;
-    background: #f1f3f4;
-  }
-</style>
+        /* ====== FAKE GOOGLE (AUDIENCE MODE) ====== */
+        #google-screen { background: #fff; color: #202124; }
+        .g-topbar { padding: 14px 16px 8px; background: #fff; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #ebebeb; }
+        .g-logo-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .g-logo-sm { font-size: 28px; font-weight: 500; letter-spacing: -1px; cursor: pointer; }
+        .g-avatar { width: 30px; height: 30px; border-radius: 50%; background: #5f6368; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; }
+        .g-blue { color: #4285F4; } .g-red { color: #EA4335; } .g-yellow { color: #FBBC05; } .g-green { color: #34A853; }
 
-<script>
-  let currentGoogleTab = 'All';
-  let lastSearchPayload = null;
+        .g-search-box { width: 100%; height: 46px; border: 1px solid #dadce0; border-radius: 24px; display: flex; align-items: center; padding: 0 14px; background: #fff; box-shadow: 0 2px 6px rgba(32,33,36,0.12); }
+        .g-search-box input { flex: 1; border: none; outline: none; font-size: 16px; background: #fff; color: #202124; -webkit-text-fill-color: #202124; }
+        .g-search-btn { background: none; border: none; color: #4285F4; font-size: 20px; cursor: pointer; padding: 4px 6px; }
 
-  function setGoogleTab(tab) {
-    currentGoogleTab = tab;
-    document.querySelectorAll('.g-tab').forEach(el => {
-      el.classList.toggle('active', el.dataset.tab === tab);
-    });
-    if (lastSearchPayload) renderGooglePayload(lastSearchPayload);
-  }
+        .g-tabs { display: flex; gap: 20px; overflow-x: auto; padding: 10px 16px 0; font-size: 14px; color: #5f6368; border-bottom: 1px solid #ebebeb; background: #fff; }
+        .g-tab { padding-bottom: 10px; white-space: nowrap; cursor: pointer; border-bottom: 3px solid transparent; }
+        .g-tab.active { color: #202124; font-weight: 500; border-bottom-color: #202124; }
+        .g-loc-bar { padding: 9px 16px; font-size: 13px; color: #5f6368; border-bottom: 8px solid #f1f3f4; display: flex; justify-content: space-between; }
 
-  async function resolveWikiTitle(query) {
-    // 1. Direct summary check
-    const directUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
-    const directRes = await fetch(directUrl);
-    if (directRes.ok) {
-      const d = await directRes.json();
-      if (d.type !== 'disambiguation' && d.title) return d.title;
-    }
-    // 2. Search/typo fallback (e.g., "Vicram" -> "Vikram")
-    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
-    const sRes = await fetch(searchUrl);
-    if (sRes.ok) {
-      const sData = await sRes.json();
-      const first = sData?.query?.search?.[0]?.title;
-      if (first) return first;
-    }
-    return query;
-  }
+        .g-home { display: flex; flex-direction: column; align-items: center; padding: 110px 18px 24px; }
+        .g-logo { font-size: 48px; font-weight: 500; letter-spacing: -1.5px; margin-bottom: 24px; }
+        .g-buttons { margin-top: 22px; display: flex; gap: 12px; }
+        .g-buttons button { background: #f8f9fa; border: 1px solid #dadce0; border-radius: 6px; color: #3c4043; font-size: 14px; padding: 9px 16px; }
 
-  async function fetchWikiImages(title, fallbackThumb) {
-    const urls = [];
-    if (fallbackThumb) urls.push(fallbackThumb);
+        #g-results { display: none; width: 100%; padding-bottom: 40px; }
+        .g-panel { padding: 14px 16px; border-bottom: 8px solid #f1f3f4; }
+        .g-panel-title { font-size: 26px; font-weight: 500; color: #202124; line-height: 1.2; }
+        .g-panel-sub { font-size: 14px; color: #5f6368; margin: 4px 0 12px; }
+        .g-media-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+        .g-hero-img { width: 72%; min-width: 240px; height: 290px; object-fit: cover; object-position: top center; border-radius: 14px; flex-shrink: 0; background: #f1f3f4; }
+        .g-side-img { width: 44%; min-width: 150px; height: 290px; object-fit: cover; object-position: top center; border-radius: 14px; flex-shrink: 0; background: #f1f3f4; }
+        .g-cards-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+        .g-mini-card { border: 1px solid #dadce0; border-radius: 14px; padding: 12px; background: #fff; }
+        .g-mini-card .k { font-size: 12px; color: #5f6368; }
+        .g-mini-card .v { font-size: 15px; font-weight: 500; color: #202124; margin-top: 4px; }
+        .g-web-result { padding: 14px 16px; border-bottom: 1px solid #ebebeb; }
+        .g-web-url { font-size: 12px; color: #202124; margin-bottom: 3px; }
+        .g-web-title { font-size: 18px; color: #1a0dab; margin-bottom: 5px; }
+        .g-web-snippet { font-size: 14px; color: #4d5156; line-height: 1.48; }
+        .g-images-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 14px 16px; }
+        .g-images-grid img { width: 100%; height: 190px; object-fit: cover; object-position: top center; border-radius: 10px; background: #f1f3f4; }
 
-    try {
-      const q = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages|images&piprop=original|thumbnail&pithumbsize=1000&imlimit=12&format=json&origin=*`;
-      const res = await fetch(q);
-      const data = await res.json();
-      const pages = data?.query?.pages || {};
-      const page = Object.values(pages)[0];
-      if (page?.original?.source) urls.push(page.original.source);
-      if (page?.thumbnail?.source) urls.push(page.thumbnail.source);
+        /* ====== SETTINGS ====== */
+        #settings-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.93); z-index: 10000; color: #fff; overflow-y: auto; padding: 20px; }
+        #settings-modal.open { display: block; }
+        .set-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 18px; }
+        .set-group { background: #1e1e1e; padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+        .set-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+        .set-row:last-child { margin-bottom: 0; }
+        .set-btn { background: #2b2b2b; color: #fff; border: 1px solid #444; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+        .set-btn.primary { background: #1a73e8; border-color: #1a73e8; }
+        .set-btn.danger { background: #d93025; border-color: #d93025; }
+        select, input[type="text"], input[type="range"] { background: #2b2b2b; color: #fff; border: 1px solid #444; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+        .audience-link-box { background: #000; padding: 10px; border-radius: 8px; font-size: 12px; color: #4ade80; word-break: break-all; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <input type="file" id="lock-img-input" accept="image/*" style="display:none">
+    <input type="file" id="menu-img-input" accept="image/*" style="display:none">
+    <input type="file" id="folder-img-input" accept="image/*" multiple style="display:none">
+    <input type="file" id="slate-img-input" accept="image/*" style="display:none">
 
-      const imageTitles = (page?.images || [])
-        .map(x => x.title)
-        .filter(t => /\.(jpe?g|png|webp)$/i.test(t) && !/logo|icon|flag|map|commons-logo|edit|symbol/i.test(t))
-        .slice(0, 8);
+    <div id="secret-settings-zone"></div>
 
-      if (imageTitles.length) {
-        const infoUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(imageTitles.join('|'))}&prop=imageinfo&iiprop=url&format=json&origin=*`;
-        const infoRes = await fetch(infoUrl);
-        const infoData = await infoRes.json();
-        const infoPages = Object.values(infoData?.query?.pages || {});
-        infoPages.forEach(p => {
-          const u = p?.imageinfo?.[0]?.url;
-          if (u) urls.push(u);
+    <div id="peek-notification">
+        <div class="notif-icon">G</div>
+        <div>
+            <div style="font-size:12px; opacity:0.7;">Google Search</div>
+            <div id="peek-text" style="font-size:16px; font-weight:700;">Waiting...</div>
+        </div>
+    </div>
+
+    <!-- LOCK SCREEN -->
+    <div id="lock-screen" class="screen">
+        <div id="lock-peek-zone"></div>
+        <div>
+            <div id="lock-clock">12:00</div>
+            <div id="lock-date">Saturday, December 26</div>
+        </div>
+        <div id="swipe-up-zone">
+            <div style="font-size:12px;opacity:0.7;">Swipe up to unlock</div>
+            <div class="home-bar"></div>
+        </div>
+    </div>
+
+    <!-- MENU SCREEN -->
+    <div id="menu-screen" class="screen">
+        <div id="menu-center-swipe-zone"></div>
+        <div id="menu-gallery-zone"></div>
+    </div>
+
+    <!-- GALLERY -->
+    <div id="gallery-screen" class="screen">
+        <div id="folders-view" style="display:flex;flex-direction:column;width:100%;height:100%;">
+            <div class="gallery-header">
+                <button class="btn-back" onclick="goToScreen('menu-screen')">←</button>
+                <h2>Gallery</h2>
+                <div style="font-size:11px;color:#888;">Double-tap to add</div>
+            </div>
+            <div class="folders-grid" id="folders-grid"></div>
+        </div>
+        <div id="folder-view">
+            <div class="gallery-header">
+                <button class="btn-back" onclick="closeFolder()">←</button>
+                <h2 id="active-folder-title">Folder</h2>
+                <div>
+                    <button class="btn-back" id="delete-selected-btn" style="display:none;color:#f44336;" onclick="deleteSelectedPhotos()">🗑</button>
+                    <button class="btn-back" id="add-photo-btn" onclick="triggerFolderUpload()">+</button>
+                </div>
+            </div>
+            <div class="photos-grid" id="photos-grid"></div>
+        </div>
+    </div>
+
+    <!-- PHOTO VIEWER -->
+    <div id="photo-viewer">
+        <div class="viewer-header">
+            <button class="btn-back" onclick="closePhotoViewer()">←</button>
+            <span id="viewer-title">Photo</span>
+            <button class="btn-back" id="viewer-delete-btn" onclick="deleteCurrentPhoto()">🗑</button>
+        </div>
+        <div class="viewer-body">
+            <img id="viewer-img" style="display:none;">
+            <canvas id="slate-canvas" style="display:none;"></canvas>
+        </div>
+    </div>
+
+    <!-- FAKE GOOGLE -->
+    <div id="google-screen" class="screen">
+        <div class="g-home" id="g-home">
+            <div class="g-logo">
+                <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+            </div>
+            <div class="g-search-box">
+                <input type="text" id="g-input" placeholder="Search Google or type a URL" autocomplete="off">
+                <button class="g-search-btn" onclick="performFakeSearch()">🔍</button>
+            </div>
+            <div class="g-buttons">
+                <button onclick="performFakeSearch()">Google Search</button>
+                <button onclick="performFakeSearch()">I'm Feeling Lucky</button>
+            </div>
+        </div>
+        <div id="g-results"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings-modal">
+        <div class="set-header">
+            <h3>⚙ Mentalist Settings</h3>
+            <button class="set-btn danger" onclick="closeSettings()">Close</button>
+        </div>
+        <div class="set-group">
+            <div class="set-row"><span>1. Lock Screen Image</span><button class="set-btn" onclick="document.getElementById('lock-img-input').click()">Choose Gallery</button></div>
+            <div class="set-row"><span>2. Menu Screen Image</span><button class="set-btn" onclick="document.getElementById('menu-img-input').click()">Choose Gallery</button></div>
+        </div>
+        <div class="set-group">
+            <div class="set-row"><span>3. Live Notification</span><button class="set-btn primary" id="toggle-notif-btn" onclick="toggleSetting('notifEnabled')">ON</button></div>
+            <div class="set-row"><span>4. Slate Prediction</span><button class="set-btn primary" id="toggle-slate-btn" onclick="toggleSetting('slateEnabled')">ON</button></div>
+            <div class="set-row"><span>Surface Ink Mode</span>
+                <select id="slate-ink-mode" onchange="updateSlateStyle()">
+                    <option value="slate">Slate (White Chalk)</option>
+                    <option value="paper">Paper (Black Sketch Pen)</option>
+                </select>
+            </div>
+            <div class="set-row"><span>5. Slate Font</span>
+                <select id="slate-font-select" onchange="updateSlateStyle()">
+                    <option value="'Permanent Marker', cursive">Bold Marker</option>
+                    <option value="'Caveat', cursive">Natural Handwriting</option>
+                    <option value="'Kalam', cursive">Sketch / Chalk Style</option>
+                </select>
+            </div>
+            <div class="set-row"><span>6. Slate Letter Alignment</span>
+                <select id="slate-align-select" onchange="updateSlateStyle()">
+                    <option value="center">Center</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                </select>
+            </div>
+            <div class="set-row"><span>Slate Vertical Pos (Y%)</span><input type="range" id="slate-y-range" min="15" max="85" value="55" oninput="updateSlateStyle()"></div>
+            <div class="set-row"><span>Slate Font Size</span><input type="range" id="slate-size-range" min="25" max="90" value="52" oninput="updateSlateStyle()"></div>
+            <div class="set-row"><span>7. Prediction Photo Reset</span><button class="set-btn danger" onclick="resetPredictionPhoto()">Reset Photo</button></div>
+        </div>
+        <div class="set-group">
+            <div style="font-size:13px;margin-bottom:6px;color:#ccc;">Sync Channel ID</div>
+            <div style="display:flex;gap:8px;">
+                <input type="text" id="sync-id-input" style="flex:1;" onchange="saveSyncId()">
+                <button class="set-btn primary" onclick="copyAudienceLink()">Copy Link</button>
+            </div>
+            <div class="audience-link-box" id="audience-link-display"></div>
+        </div>
+    </div>
+
+    <script>
+        const FOLDERS = ['camera', 'photos', 'screenshot', 'documents', 'videos', 'facebook', 'whatsapp', 'Pradiction'];
+        let currentFolder = null, selectedPhotoIndices = new Set(), currentViewingIndex = null;
+        let lastPrediction = "MOHANLAL", currentGoogleTab = 'All', lastSearchPayload = null;
+
+        let settings = JSON.parse(localStorage.getItem('m_settings') || 'null') || {
+            notifEnabled: true, slateEnabled: true, inkMode: 'slate',
+            slateFont: "'Permanent Marker', cursive", slateAlign: 'center',
+            slateY: 55, slateSize: 52, syncId: 'ajayan_mentalism_2026',
+            lockBg: '', menuBg: '', slateBg: ''
+        };
+        let galleryData = JSON.parse(localStorage.getItem('m_gallery') || 'null') || {};
+        FOLDERS.forEach(f => { if (!galleryData[f]) galleryData[f] = []; });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const ch = params.get('ch');
+            if (ch) { settings.syncId = ch; saveSettings(); }
+
+            if (params.get('mode') === 'google') {
+                goToScreen('google-screen');
+                document.getElementById('g-home').style.display = 'flex';
+                document.getElementById('g-results').style.display = 'none';
+            } else {
+                goToScreen('lock-screen');
+                applyBackgrounds();
+                updateClock();
+                setInterval(updateClock, 1000);
+                startListeningForPredictions();
+                renderFolders();
+            }
+            initSettingsUI();
+
+            document.getElementById('g-input').addEventListener('keydown', e => {
+                if (e.key === 'Enter') performFakeSearch();
+            });
         });
-      }
-    } catch (_) {}
 
-    // Fallback to Wikimedia Commons search if still thin
-    if (urls.length < 3) {
-      try {
-        const cUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(title)}&gsrlimit=8&prop=imageinfo&iiprop=url&format=json&origin=*`;
-        const cRes = await fetch(cUrl);
-        const cData = await cRes.json();
-        Object.values(cData?.query?.pages || {}).forEach(p => {
-          const u = p?.imageinfo?.[0]?.url;
-          if (u && /\.(jpe?g|png|webp)$/i.test(u)) urls.push(u);
+        function goToScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const el = document.getElementById(id);
+            if (el) el.classList.add('active');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const h = now.getHours() % 12 || 12;
+            const m = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('lock-clock').textContent = `${h}:${m}`;
+            document.getElementById('lock-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        }
+
+        // Gestures
+        let sy = 0;
+        document.getElementById('swipe-up-zone').addEventListener('touchstart', e => sy = e.touches[0].clientY);
+        document.getElementById('swipe-up-zone').addEventListener('touchend', e => { if (sy - e.changedTouches[0].clientY > 40) goToScreen('menu-screen'); });
+
+        let my = 0;
+        document.getElementById('menu-center-swipe-zone').addEventListener('touchstart', e => my = e.touches[0].clientY);
+        document.getElementById('menu-center-swipe-zone').addEventListener('touchend', e => { if (Math.abs(e.changedTouches[0].clientY - my) > 50) goToScreen('lock-screen'); });
+
+        addLongPress(document.getElementById('menu-gallery-zone'), 600, () => { renderFolders(); goToScreen('gallery-screen'); });
+        addLongPress(document.getElementById('lock-peek-zone'), 600, () => { if (settings.notifEnabled) showPeekNotification(lastPrediction); });
+
+        let taps = 0, tapTimer = null;
+        document.getElementById('secret-settings-zone').addEventListener('click', () => {
+            taps++;
+            clearTimeout(tapTimer);
+            if (taps === 3) { taps = 0; openSettings(); }
+            else tapTimer = setTimeout(() => taps = 0, 500);
         });
-      } catch (_) {}
-    }
 
-    return [...new Set(urls)];
-  }
+        function addLongPress(el, ms, cb) {
+            let t;
+            const start = () => t = setTimeout(cb, ms);
+            const clear = () => clearTimeout(t);
+            el.addEventListener('touchstart', start); el.addEventListener('touchend', clear); el.addEventListener('touchmove', clear);
+            el.addEventListener('mousedown', start); el.addEventListener('mouseup', clear);
+        }
 
-  async function performFakeSearch(fromResults = false) {
-    const inputEl = fromResults ? document.getElementById('g-res-input') : document.getElementById('g-input');
-    const query = (inputEl.value || '').trim();
-    if (!query) return;
+        // Sync
+        function startListeningForPredictions() {
+            try {
+                const es = new EventSource(`https://ntfy.sh/${encodeURIComponent(settings.syncId)}/sse`);
+                es.onmessage = e => {
+                    const d = JSON.parse(e.data || '{}');
+                    if (d.event === 'message' && d.message) {
+                        lastPrediction = d.message.trim();
+                        if (settings.notifEnabled) showPeekNotification(lastPrediction);
+                        if (document.getElementById('photo-viewer').style.display === 'flex' && currentFolder === 'Pradiction') drawSlateImage();
+                    }
+                };
+            } catch (_) {}
+        }
 
-    document.getElementById('g-home').style.display = 'none';
-    document.getElementById('g-results').style.display = 'block';
-    document.getElementById('g-res-input').value = query;
-    document.getElementById('g-results').innerHTML = `
-      <div class="g-topbar">
-        <div class="g-logo-row">
-          <div class="g-logo-sm" onclick="resetGoogleHome()">
-            <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
-          </div>
-          <div class="g-avatar">A</div>
-        </div>
-        <div class="g-search-box">
-          <input type="text" id="g-res-input-live" value="${query.replace(/"/g, '&quot;')}" autocomplete="off">
-          <button class="g-search-btn" onclick="performFakeSearchFromLive()">🔍</button>
-        </div>
-      </div>
-      <div class="g-tabs">
-        <div class="g-tab active" data-tab="All" onclick="setGoogleTab('All')">All</div>
-        <div class="g-tab" data-tab="Images" onclick="setGoogleTab('Images')">Images</div>
-        <div class="g-tab" data-tab="News" onclick="setGoogleTab('News')">News</div>
-        <div class="g-tab" data-tab="Videos" onclick="setGoogleTab('Videos')">Videos</div>
-      </div>
-      <div class="g-loc-bar"><span>📍 Kerala, India</span><span>Loading...</span></div>
-      <div style="padding:20px;color:#5f6368;">Searching Google...</div>
-    `;
+        function showPeekNotification(text) {
+            document.getElementById('peek-text').textContent = text;
+            const b = document.getElementById('peek-notification');
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 3500);
+        }
 
-    // Instant peek sync to mentalist
-    fetch(`https://ntfy.sh/${settings.syncId}`, { method: 'POST', body: query }).catch(() => {});
+        // Fake Google
+        function resetGoogleHome() {
+            document.getElementById('g-results').style.display = 'none';
+            document.getElementById('g-home').style.display = 'flex';
+            document.getElementById('g-input').value = '';
+        }
 
-    const title = await resolveWikiTitle(query);
-    let summary = null;
-    try {
-      const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-      if (r.ok) summary = await r.json();
-    } catch (_) {}
+        function setGoogleTab(tab) {
+            currentGoogleTab = tab;
+            if (lastSearchPayload) renderGooglePayload(lastSearchPayload);
+        }
 
-    const images = await fetchWikiImages(title, summary?.originalimage?.source || summary?.thumbnail?.source || '');
+        async function resolveWikiTitle(query) {
+            try {
+                const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d.type !== 'disambiguation' && d.title) return d.title;
+                }
+            } catch (_) {}
+            try {
+                const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`);
+                const sd = await sr.json();
+                if (sd?.query?.search?.[0]?.title) return sd.query.search[0].title;
+            } catch (_) {}
+            return query;
+        }
 
-    let relatedResults = [];
-    try {
-      const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title)}&srlimit=5&format=json&origin=*`);
-      const sd = await sr.json();
-      relatedResults = (sd?.query?.search || []).map(item => ({
-        title: item.title,
-        snippet: (item.snippet || '').replace(/<[^>]+>/g, ''),
-        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`
-      }));
-    } catch (_) {}
+        async function fetchWikiImages(title, fallbackThumb) {
+            const urls = [];
+            if (fallbackThumb) urls.push(fallbackThumb);
+            try {
+                const q = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages|images&piprop=original|thumbnail&pithumbsize=1000&imlimit=12&format=json&origin=*`;
+                const page = Object.values((await (await fetch(q)).json())?.query?.pages || {})[0];
+                if (page?.original?.source) urls.push(page.original.source);
+                if (page?.thumbnail?.source) urls.push(page.thumbnail.source);
+                const imgTitles = (page?.images || []).map(x => x.title)
+                    .filter(t => /\.(jpe?g|png|webp)$/i.test(t) && !/logo|icon|flag|map|symbol/i.test(t)).slice(0, 8);
+                if (imgTitles.length) {
+                    const info = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(imgTitles.join('|'))}&prop=imageinfo&iiprop=url&format=json&origin=*`)).json();
+                    Object.values(info?.query?.pages || {}).forEach(p => { const u = p?.imageinfo?.[0]?.url; if (u) urls.push(u); });
+                }
+            } catch (_) {}
+            return [...new Set(urls)];
+        }
 
-    lastSearchPayload = {
-      query,
-      title: summary?.title || title,
-      description: summary?.description || 'Public figure / Search result',
-      extract: summary?.extract || `Information and photos related to ${title}.`,
-      images,
-      relatedResults
-    };
-    renderGooglePayload(lastSearchPayload);
-  }
+        async function performFakeSearch(liveVal) {
+            const query = (typeof liveVal === 'string' ? liveVal : document.getElementById('g-input').value || '').trim();
+            if (!query) return;
 
-  function performFakeSearchFromLive() {
-    const val = document.getElementById('g-res-input-live')?.value || '';
-    document.getElementById('g-input').value = val;
-    performFakeSearch(false);
-  }
+            document.getElementById('g-home').style.display = 'none';
+            const resBox = document.getElementById('g-results');
+            resBox.style.display = 'block';
+            resBox.innerHTML = `<div class="g-topbar"><div class="g-logo-row"><div class="g-logo-sm" onclick="resetGoogleHome()"><span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span></div><div class="g-avatar">A</div></div><div class="g-search-box"><input id="g-live-in" value="${query.replace(/"/g, '&quot;')}"><button class="g-search-btn" onclick="performFakeSearch(document.getElementById('g-live-in').value)">🔍</button></div></div><div style="padding:20px;color:#5f6368;">Searching...</div>`;
 
-  function renderGooglePayload(p) {
-    const container = document.getElementById('g-results');
-    const hero = p.images[0] || '';
-    const sides = p.images.slice(1, 5);
+            fetch(`https://ntfy.sh/${encodeURIComponent(settings.syncId)}`, { method: 'POST', body: query }).catch(() => {});
 
-    const topBarHtml = `
-      <div class="g-topbar">
-        <div class="g-logo-row">
-          <div class="g-logo-sm" onclick="resetGoogleHome()">
-            <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
-          </div>
-          <div class="g-avatar">A</div>
-        </div>
-        <div class="g-search-box">
-          <input type="text" id="g-res-input-live" value="${p.query.replace(/"/g, '&quot;')}" autocomplete="off">
-          <button class="g-search-btn" onclick="performFakeSearchFromLive()">🔍</button>
-        </div>
-      </div>
-      <div class="g-tabs">
-        ${['All', 'Images', 'News', 'Videos'].map(t =>
-          `<div class="g-tab ${currentGoogleTab === t ? 'active' : ''}" data-tab="${t}" onclick="setGoogleTab('${t}')">${t}</div>`
-        ).join('')}
-      </div>
-      <div class="g-loc-bar"><span>📍 Kerala, India</span><span>About 18,400,000 results</span></div>
-    `;
+            const title = await resolveWikiTitle(query);
+            let summary = null;
+            try { const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`); if (r.ok) summary = await r.json(); } catch (_) {}
+            const images = await fetchWikiImages(title, summary?.originalimage?.source || summary?.thumbnail?.source || '');
 
-    if (currentGoogleTab === 'Images') {
-      container.innerHTML = topBarHtml + `
-        <div class="g-images-grid">
-          ${p.images.map(src => `<img src="${src}" loading="lazy" onerror="this.style.display='none'">`).join('')}
-        </div>
-      `;
-      return;
-    }
+            let relatedResults = [];
+            try {
+                const sd = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title)}&srlimit=5&format=json&origin=*`)).json();
+                relatedResults = (sd?.query?.search || []).map(item => ({
+                    title: item.title,
+                    snippet: (item.snippet || '').replace(/<[^>]+>/g, ''),
+                    url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`
+                }));
+            } catch (_) {}
 
-    const mediaStrip = p.images.length ? `
-      <div class="g-media-strip">
-        ${hero ? `<img class="g-hero-img" src="${hero}" onerror="this.style.display='none'">` : ''}
-        ${sides.map(src => `<img class="g-side-img" src="${src}" loading="lazy" onerror="this.style.display='none'">`).join('')}
-      </div>
-    ` : '';
+            lastSearchPayload = {
+                query,
+                title: summary?.title || title,
+                description: summary?.description || 'Search result',
+                extract: summary?.extract || `Details for ${title}.`,
+                images,
+                relatedResults
+            };
+            renderGooglePayload(lastSearchPayload);
+        }
 
-    const webList = (p.relatedResults || []).map(r => `
-      <div class="g-web-result">
-        <div class="g-web-url">${r.url}</div>
-        <div class="g-web-title">${r.title}</div>
-        <div class="g-web-snippet">${r.snippet}</div>
-      </div>
-    `).join('');
+        function renderGooglePayload(p) {
+            const box = document.getElementById('g-results');
+            const top = `<div class="g-topbar"><div class="g-logo-row"><div class="g-logo-sm" onclick="resetGoogleHome()"><span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span></div><div class="g-avatar">A</div></div><div class="g-search-box"><input id="g-live-in" value="${p.query.replace(/"/g, '&quot;')}" onkeydown="if(event.key==='Enter')performFakeSearch(this.value)"><button class="g-search-btn" onclick="performFakeSearch(document.getElementById('g-live-in').value)">🔍</button></div></div><div class="g-tabs">${['All','Images','News','Videos'].map(t => `<div class="g-tab ${currentGoogleTab===t?'active':''}" onclick="setGoogleTab('${t}')">${t}</div>`).join('')}</div><div class="g-loc-bar"><span>📍 Kerala, India</span><span>About 18,400,000 results</span></div>`;
+            if (currentGoogleTab === 'Images') {
+                box.innerHTML = top + `<div class="g-images-grid">${p.images.map(u => `<img src="${u}" loading="lazy" onerror="this.style.display='none'">`).join('')}</div>`;
+                return;
+            }
+            const hero = p.images[0] || '';
+            const sides = p.images.slice(1, 5);
+            const strip = p.images.length ? `<div class="g-media-strip">${hero?`<img class="g-hero-img" src="${hero}" onerror="this.style.display='none'">`:''}${sides.map(u=>`<img class="g-side-img" src="${u}" loading="lazy" onerror="this.style.display='none'">`).join('')}</div>` : '';
+            const web = (p.relatedResults || []).map(r => `<div class="g-web-result"><div class="g-web-url">${r.url}</div><div class="g-web-title">${r.title}</div><div class="g-web-snippet">${r.snippet}</div></div>`).join('');
+            box.innerHTML = top + `<div class="g-panel"><div class="g-panel-title">${p.title}</div><div class="g-panel-sub">${p.description}</div>${strip}<div class="g-cards-row"><div class="g-mini-card"><div class="k">Overview</div><div class="v">${p.title}</div></div><div class="g-mini-card"><div class="k">Category</div><div class="v">${p.description}</div></div></div><p style="margin-top:12px;font-size:14px;line-height:1.55;color:#3c4043;">${p.extract}</p></div>${web}`;
+        }
 
-    container.innerHTML = topBarHtml + `
-      <div class="g-panel">
-        <div class="g-panel-title">${p.title}</div>
-        <div class="g-panel-sub">${p.description}</div>
-        ${mediaStrip}
-        <div class="g-cards-row">
-          <div class="g-mini-card"><div class="k">Overview</div><div class="v">${p.title}</div></div>
-          <div class="g-mini-card"><div class="k">Category</div><div class="v">${p.description}</div></div>
-        </div>
-        <p style="margin-top:12px;font-size:14px;line-height:1.55;color:#3c4043;">${p.extract}</p>
-      </div>
-      ${webList}
-    `;
-  }
-</script>
+        // Gallery & Slate
+        function renderFolders() {
+            const g = document.getElementById('folders-grid'); g.innerHTML = '';
+            FOLDERS.forEach(f => {
+                const cnt = f === 'Pradiction' ? (settings.slateBg ? 1 : 0) : galleryData[f].length;
+                const thumb = f === 'Pradiction' ? (settings.slateBg || '') : (galleryData[f][0] || '');
+                const c = document.createElement('div'); c.className = 'folder-card';
+                c.innerHTML = `<div class="folder-thumb" style="${thumb?`background-image:url('${thumb}')`:''}">${thumb?'':'📁'}</div><div class="folder-info"><span>${f}</span><span style="color:#999;">${cnt}</span></div>`;
+                c.onclick = () => openFolder(f);
+                c.ondblclick = e => { e.stopPropagation(); if (f==='Pradiction') document.getElementById('slate-img-input').click(); else { currentFolder=f; triggerFolderUpload(); } };
+                g.appendChild(c);
+            });
+        }
+        function openFolder(f) { currentFolder=f; selectedPhotoIndices.clear(); document.getElementById('active-folder-title').textContent=f; document.getElementById('add-photo-btn').style.display=f==='Pradiction'?'none':'inline-block'; document.getElementById('folders-view').style.display='none'; document.getElementById('folder-view').style.display='flex'; renderPhotosGrid(); }
+        function closeFolder() { document.getElementById('folder-view').style.display='none'; document.getElementById('folders-view').style.display='flex'; renderFolders(); }
+        function renderPhotosGrid() {
+            const g = document.getElementById('photos-grid'); g.innerHTML = '';
+            document.getElementById('delete-selected-btn').style.display = selectedPhotoIndices.size ? 'inline-block' : 'none';
+            if (currentFolder === 'Pradiction') {
+                if (!settings.slateBg) {
+                    const u = document.createElement('div'); u.className='photo-item'; u.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;color:#aaa;font-size:12px;border:2px dashed #555;'; u.innerHTML='<span style="font-size:28px;">+</span>Tap to Upload'; u.onclick=()=>document.getElementById('slate-img-input').click(); g.appendChild(u);
+                } else {
+                    const it = document.createElement('div'); it.className='photo-item'; it.style.backgroundImage=`url('${settings.slateBg}')`; it.onclick=openSlateViewer; addLongPress(it,600,()=>document.getElementById('slate-img-input').click()); g.appendChild(it);
+                }
+                return;
+            }
+            galleryData[currentFolder].forEach((src, i) => {
+                const it = document.createElement('div'); it.className='photo-item'+(selectedPhotoIndices.has(i)?' selected':''); it.style.backgroundImage=`url('${src}')`;
+                it.onclick=()=>selectedPhotoIndices.size?toggleSelectPhoto(i):openNormalPhoto(i);
+                addLongPress(it,500,()=>toggleSelectPhoto(i)); g.appendChild(it);
+            });
+        }
+        function toggleSelectPhoto(i) { selectedPhotoIndices.has(i)?selectedPhotoIndices.delete(i):selectedPhotoIndices.add(i); renderPhotosGrid(); }
+        function deleteSelectedPhotos() { galleryData[currentFolder]=galleryData[currentFolder].filter((_,i)=>!selectedPhotoIndices.has(i)); selectedPhotoIndices.clear(); saveGallery(); renderPhotosGrid(); }
+        function openNormalPhoto(i) { currentViewingIndex=i; document.getElementById('viewer-img').src=galleryData[currentFolder][i]; document.getElementById('viewer-img').style.display='block'; document.getElementById('slate-canvas').style.display='none'; document.getElementById('viewer-delete-btn').style.display='inline-block'; document.getElementById('photo-viewer').style.display='flex'; }
+        function openSlateViewer() { if (!settings.slateBg) return; document.getElementById('viewer-img').style.display='none'; document.getElementById('slate-canvas').style.display='block'; document.getElementById('viewer-delete-btn').style.display='none'; document.getElementById('photo-viewer').style.display='flex'; drawSlateImage(); }
+        function drawSlateImage() {
+            if (!settings.slateBg) return;
+            const c = document.getElementById('slate-canvas'), ctx = c.getContext('2d'), img = new Image();
+            img.onload = () => {
+                c.width = img.width; c.height = img.height; ctx.drawImage(img, 0, 0);
+                if (settings.slateEnabled && lastPrediction) {
+                    const fs = Math.round((settings.slateSize / 500) * c.width);
+                    let x = c.width / 2; if (settings.slateAlign === 'left') x = c.width * 0.18; if (settings.slateAlign === 'right') x = c.width * 0.82;
+                    const y = (settings.slateY / 100) * c.height;
+                    ctx.font = `bold ${fs}px ${settings.slateFont}`; ctx.textAlign = settings.slateAlign; ctx.textBaseline = 'middle';
+                    if (settings.inkMode === 'paper') { ctx.fillStyle='rgba(18,18,20,0.92)'; ctx.fillText(lastPrediction.toUpperCase(), x, y); }
+                    else { ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.shadowColor='rgba(255,255,255,0.25)'; ctx.shadowBlur=5; ctx.fillText(lastPrediction.toUpperCase(), x, y); }
+                }
+            };
+            img.src = settings.slateBg;
+        }
+        function closePhotoViewer() { document.getElementById('photo-viewer').style.display='none'; }
+        function deleteCurrentPhoto() { if (currentViewingIndex!==null) { galleryData[currentFolder].splice(currentViewingIndex,1); saveGallery(); closePhotoViewer(); renderPhotosGrid(); } }
+        function triggerFolderUpload() { document.getElementById('folder-img-input').click(); }
+
+        document.getElementById('folder-img-input').addEventListener('change', e => {
+            Array.from(e.target.files).forEach(f => { const r = new FileReader(); r.onload = ev => { galleryData[currentFolder].push(ev.target.result); saveGallery(); renderPhotosGrid(); }; r.readAsDataURL(f); });
+            e.target.value = '';
+        });
+        const bindBg = (id, key, cb) => document.getElementById(id).addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { settings[key]=ev.target.result; saveSettings(); if(cb)cb(); }; r.readAsDataURL(f); });
+        bindBg('lock-img-input', 'lockBg', applyBackgrounds);
+        bindBg('menu-img-input', 'menuBg', applyBackgrounds);
+        bindBg('slate-img-input', 'slateBg', () => { renderFolders(); if(currentFolder==='Pradiction')renderPhotosGrid(); });
+        function applyBackgrounds() { if(settings.lockBg)document.getElementById('lock-screen').style.backgroundImage=`url('${settings.lockBg}')`; if(settings.menuBg)document.getElementById('menu-screen').style.backgroundImage=`url('${settings.menuBg}')`; }
+
+        function initSettingsUI() {
+            document.getElementById('toggle-notif-btn').textContent = settings.notifEnabled ? 'ON' : 'OFF';
+            document.getElementById('toggle-slate-btn').textContent = settings.slateEnabled ? 'ON' : 'OFF';
+            document.getElementById('slate-ink-mode').value = settings.inkMode;
+            document.getElementById('slate-font-select').value = settings.slateFont;
+            document.getElementById('slate-align-select').value = settings.slateAlign;
+            document.getElementById('slate-y-range').value = settings.slateY;
+            document.getElementById('slate-size-range').value = settings.slateSize;
+            document.getElementById('sync-id-input').value = settings.syncId;
+            const base = window.location.href.split('?')[0];
+            document.getElementById('audience-link-display').textContent = `${base}?mode=google&ch=${encodeURIComponent(settings.syncId)}`;
+        }
+        function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
+        function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+        function toggleSetting(k) { settings[k]=!settings[k]; saveSettings(); initSettingsUI(); }
+        function updateSlateStyle() { settings.inkMode=document.getElementById('slate-ink-mode').value; settings.slateFont=document.getElementById('slate-font-select').value; settings.slateAlign=document.getElementById('slate-align-select').value; settings.slateY=+document.getElementById('slate-y-range').value; settings.slateSize=+document.getElementById('slate-size-range').value; saveSettings(); if(document.getElementById('photo-viewer').style.display==='flex'&&currentFolder==='Pradiction')drawSlateImage(); }
+        function resetPredictionPhoto() { settings.slateBg=''; settings.slateY=55; settings.slateSize=52; saveSettings(); initSettingsUI(); renderFolders(); if(currentFolder==='Pradiction')renderPhotosGrid(); alert('Prediction photo cleared!'); }
+        function saveSyncId() { settings.syncId=document.getElementById('sync-id-input').value.trim()||'ajayan_mentalism_2026'; saveSettings(); initSettingsUI(); }
+        function copyAudienceLink() { navigator.clipboard.writeText(document.getElementById('audience-link-display').textContent).then(()=>alert('Audience Link Copied!')); }
+        function saveSettings() { localStorage.setItem('m_settings', JSON.stringify(settings)); }
+        function saveGallery() { localStorage.setItem('m_gallery', JSON.stringify(galleryData)); }
+    </script>
+</body>
+</html>
