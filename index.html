@@ -1,1018 +1,403 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Google</title>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@700&family=Permanent+Marker&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            font-family: 'Roboto', sans-serif;
-        }
-        body, html {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #000;
-        }
+<style>
+  /* ====== 4. FAKE GOOGLE (AUDIENCE MODE - ORIGINAL LOOK) ====== */
+  #google-screen {
+    background: #fff;
+    color: #202124;
+    overflow-y: auto;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .g-topbar {
+    padding: 14px 16px 8px;
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid #ebebeb;
+  }
+  .g-logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .g-logo-sm {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -1px;
+    cursor: pointer;
+  }
+  .g-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #5f6368; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+  }
+  .g-blue { color: #4285F4; }
+  .g-red { color: #EA4335; }
+  .g-yellow { color: #FBBC05; }
+  .g-green { color: #34A853; }
 
-        /* ====== GLOBAL LAYERS ====== */
-        .screen {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            display: none;
-            flex-direction: column;
-            background-size: cover;
-            background-position: center;
-        }
-        .screen.active { display: flex; }
+  .g-search-box {
+    width: 100%;
+    height: 46px;
+    border: 1px solid #dadce0;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(32,33,36,0.12);
+  }
+  .g-search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    background: #fff !important;
+    color: #202124 !important;
+    -webkit-text-fill-color: #202124 !important;
+  }
+  .g-search-box input:-webkit-autofill,
+  .g-search-box input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+    -webkit-text-fill-color: #202124 !important;
+  }
+  .g-search-btn {
+    background: none; border: none;
+    color: #4285F4; font-size: 20px;
+    cursor: pointer; padding: 4px 6px;
+  }
 
-        /* Secret Tap Zone (Top-Left 3 Taps for Settings) */
-        #secret-settings-zone {
-            position: fixed;
-            top: 0; left: 0;
-            width: 80px; height: 80px;
-            z-index: 9999;
-        }
+  .g-tabs {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 10px 16px 0;
+    font-size: 14px;
+    color: #5f6368;
+    border-bottom: 1px solid #ebebeb;
+    background: #fff;
+  }
+  .g-tab {
+    padding-bottom: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .g-tab.active {
+    color: #202124;
+    font-weight: 500;
+    border-bottom-color: #202124;
+  }
 
-        /* Peek Notification Banner */
-        #peek-notification {
-            position: fixed;
-            top: -120px;
-            left: 5%;
-            width: 90%;
-            background: rgba(25, 25, 25, 0.92);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            padding: 14px 18px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-            z-index: 9998;
-            transition: top 0.4s ease;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        #peek-notification.show { top: 20px; }
-        .notif-icon {
-            width: 36px; height: 36px;
-            border-radius: 8px;
-            background: #4285F4;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: bold; font-size: 18px;
-        }
+  .g-loc-bar {
+    padding: 9px 16px;
+    font-size: 13px;
+    color: #5f6368;
+    border-bottom: 8px solid #f1f3f4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-        /* ====== 1. FAKE LOCK SCREEN ====== */
-        #lock-screen {
-            background-color: #111;
-            justify-content: space-between;
-            align-items: center;
-            padding: 70px 20px 30px 20px;
-            color: #fff;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.6);
-        }
-        #lock-time-box {
-            text-align: center;
-            margin-top: 20px;
-        }
-        #lock-clock {
-            font-size: 76px;
-            font-weight: 300;
-            letter-spacing: -2px;
-            line-height: 1;
-        }
-        #lock-date {
-            font-size: 18px;
-            margin-top: 8px;
-            font-weight: 400;
-            opacity: 0.95;
-        }
-        #lock-peek-zone {
-            position: absolute;
-            top: 0; right: 0;
-            width: 100px; height: 100px;
-            z-index: 50;
-        }
-        #swipe-up-zone {
-            width: 100%;
-            height: 120px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            padding-bottom: 12px;
-        }
-        .swipe-hint {
-            font-size: 12px;
-            opacity: 0.7;
-            margin-bottom: 8px;
-        }
-        .home-bar {
-            width: 130px;
-            height: 5px;
-            background: rgba(255,255,255,0.85);
-            border-radius: 10px;
-        }
+  .g-home {
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding: 96px 18px 24px;
+    min-height: 100%;
+  }
+  .g-logo {
+    font-size: 48px; font-weight: 500;
+    letter-spacing: -1.5px; margin-bottom: 24px;
+  }
+  .g-buttons {
+    margin-top: 22px; display: flex; gap: 12px;
+  }
+  .g-buttons button {
+    background: #f8f9fa; border: 1px solid #dadce0;
+    border-radius: 6px; color: #3c4043;
+    font-size: 14px; padding: 9px 16px;
+  }
 
-        /* ====== 2. FAKE MENU SCREEN ====== */
-        #menu-screen {
-            background-color: #1a1a1a;
-            position: relative;
-        }
-        #menu-center-swipe-zone {
-            position: absolute;
-            top: 25%; left: 10%;
-            width: 80%; height: 45%;
-            z-index: 10;
-        }
-        #menu-gallery-zone {
-            position: absolute;
-            bottom: 0; left: 25%;
-            width: 50%; height: 100px;
-            z-index: 20;
-        }
+  #g-results { display: none; width: 100%; padding-bottom: 40px; }
+  .g-panel { padding: 14px 16px; border-bottom: 8px solid #f1f3f4; }
+  .g-panel-title { font-size: 26px; font-weight: 500; color: #202124; line-height: 1.2; }
+  .g-panel-sub { font-size: 14px; color: #5f6368; margin: 4px 0 12px; }
 
-        /* ====== 3. FAKE GALLERY ====== */
-        #gallery-screen {
-            background: #121212;
-            color: #fff;
-        }
-        .gallery-header {
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #1e1e1e;
-            border-bottom: 1px solid #333;
-        }
-        .gallery-header h2 { font-size: 20px; font-weight: 500; }
-        .btn-back {
-            background: none; border: none; color: #fff;
-            font-size: 22px; padding: 4px 10px; cursor: pointer;
-        }
-        .folders-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-            padding: 16px;
-            overflow-y: auto;
-            flex: 1;
-        }
-        .folder-card {
-            background: #1e1e1e;
-            border-radius: 12px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid #2c2c2c;
-        }
-        .folder-thumb {
-            height: 130px;
-            background: #2b2b2b;
-            background-size: cover;
-            background-position: center;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 36px; color: #666;
-        }
-        .folder-info {
-            padding: 10px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .folder-name { font-size: 14px; font-weight: 500; }
-        .folder-count { font-size: 12px; color: #999; }
+  .g-media-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-radius: 14px;
+    padding-bottom: 4px;
+  }
+  .g-hero-img {
+    width: 72%;
+    min-width: 240px;
+    height: 290px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 14px;
+    flex-shrink: 0;
+    background: #f1f3f4;
+  }
+  .g-side-img {
+    width: 44%;
+    min-width: 150px;
+    height: 290px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 14px;
+    flex-shrink: 0;
+    background: #f1f3f4;
+  }
+  .g-cards-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .g-mini-card {
+    border: 1px solid #dadce0;
+    border-radius: 14px;
+    padding: 12px;
+    background: #fff;
+  }
+  .g-mini-card .k { font-size: 12px; color: #5f6368; }
+  .g-mini-card .v { font-size: 15px; font-weight: 500; color: #202124; margin-top: 4px; }
 
-        #folder-view {
-            display: none;
-            flex-direction: column;
-            width: 100%; height: 100%;
-            background: #121212;
-        }
-        .photos-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 3px;
-            padding: 3px;
-            overflow-y: auto;
-            flex: 1;
-        }
-        .photo-item {
-            aspect-ratio: 1 / 1;
-            background-size: cover;
-            background-position: center;
-            position: relative;
-        }
-        .photo-item.selected::after {
-            content: '✓';
-            position: absolute;
-            top: 6px; right: 6px;
-            width: 22px; height: 22px;
-            background: #1a73e8;
-            color: #fff;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 13px; font-weight: bold;
-        }
+  .g-web-result { padding: 14px 16px; border-bottom: 1px solid #ebebeb; }
+  .g-web-url { font-size: 12px; color: #202124; margin-bottom: 3px; }
+  .g-web-title { font-size: 18px; color: #1a0dab; margin-bottom: 5px; font-weight: 400; }
+  .g-web-snippet { font-size: 14px; color: #4d5156; line-height: 1.48; }
 
-        /* Fullscreen Photo Viewer & Slate Canvas */
-        #photo-viewer {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: #000;
-            z-index: 500;
-            flex-direction: column;
-        }
-        .viewer-header {
-            padding: 14px 16px;
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(0,0,0,0.6);
-        }
-        .viewer-body {
-            flex: 1;
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden;
-            position: relative;
-        }
-        #viewer-img, #slate-canvas {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-        }
+  .g-images-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .g-images-grid img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 10px;
+    background: #f1f3f4;
+  }
+</style>
 
-        /* ====== 4. FAKE GOOGLE (AUDIENCE MODE) ====== */
-        #google-screen {
-            background: #fff;
-            color: #202124;
-            overflow-y: auto;
-            user-select: text;
-            -webkit-user-select: text;
-        }
-        .g-home {
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: flex-start;
-            padding-top: 110px;
-            min-height: 100%;
-        }
-        .g-logo {
-            font-size: 46px; font-weight: 500;
-            letter-spacing: -1.5px; margin-bottom: 28px;
-        }
-        .g-blue { color: #4285F4; }
-        .g-red { color: #EA4335; }
-        .g-yellow { color: #FBBC05; }
-        .g-green { color: #34A853; }
-        .g-search-box {
-            width: 90%; max-width: 500px;
-            height: 46px;
-            border: 1px solid #dfe1e5;
-            border-radius: 24px;
-            display: flex; align-items: center;
-            padding: 0 16px;
-            box-shadow: 0 1px 6px rgba(32,33,36,0.12);
-        }
-        .g-search-box input {
-            flex: 1; border: none; outline: none;
-            font-size: 16px; background: transparent;
-            color: #202124;
-        }
-        .g-search-btn {
-            background: none; border: none;
-            color: #4285F4; font-size: 20px;
-            cursor: pointer; padding: 4px;
-        }
-        .g-buttons {
-            margin-top: 24px; display: flex; gap: 12px;
-        }
-        .g-buttons button {
-            background: #f8f9fa; border: 1px solid #f8f9fa;
-            border-radius: 4px; color: #3c4043;
-            font-size: 14px; padding: 8px 16px;
-        }
-        #g-results {
-            display: none;
-            padding: 16px;
-            width: 100%;
-        }
-        .g-res-header {
-            display: flex; align-items: center; gap: 12px;
-            border-bottom: 1px solid #ebebeb;
-            padding-bottom: 12px; margin-bottom: 16px;
-        }
-        .g-res-images {
-            display: flex; gap: 8px;
-            overflow-x: auto; padding-bottom: 12px;
-            margin-bottom: 16px;
-        }
-        .g-res-images img {
-            height: 150px; border-radius: 10px;
-            object-fit: cover; flex-shrink: 0;
-        }
-        .g-wiki-card {
-            border: 1px solid #dadce0;
-            border-radius: 12px; padding: 14px;
-            margin-bottom: 16px;
-        }
-        .g-wiki-card h3 { font-size: 20px; margin-bottom: 6px; color: #1a0dab; }
-        .g-wiki-card p { font-size: 14px; line-height: 1.5; color: #4d5156; }
+<script>
+  let currentGoogleTab = 'All';
+  let lastSearchPayload = null;
 
-        /* ====== 5. SECRET SETTINGS PANEL ====== */
-        #settings-modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.92);
-            z-index: 10000;
-            color: #fff;
-            overflow-y: auto;
-            padding: 20px;
-        }
-        #settings-modal.open { display: block; }
-        .set-header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 18px;
-        }
-        .set-group {
-            background: #1e1e1e;
-            padding: 14px;
-            border-radius: 12px;
-            margin-bottom: 14px;
-        }
-        .set-row {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 12px;
-        }
-        .set-row:last-child { margin-bottom: 0; }
-        .set-btn {
-            background: #2b2b2b; color: #fff;
-            border: 1px solid #444; padding: 8px 14px;
-            border-radius: 8px; font-size: 13px;
-        }
-        .set-btn.primary { background: #1a73e8; border-color: #1a73e8; }
-        .set-btn.danger { background: #d93025; border-color: #d93025; }
-        select, input[type="text"], input[type="range"] {
-            background: #2b2b2b; color: #fff;
-            border: 1px solid #444; padding: 6px 10px;
-            border-radius: 6px; font-size: 13px;
-        }
-        .audience-link-box {
-            background: #000; padding: 10px;
-            border-radius: 8px; font-size: 12px;
-            color: #4ade80; word-break: break-all;
-            margin-top: 8px;
-        }
-    </style>
-</head>
-<body>
+  function setGoogleTab(tab) {
+    currentGoogleTab = tab;
+    document.querySelectorAll('.g-tab').forEach(el => {
+      el.classList.toggle('active', el.dataset.tab === tab);
+    });
+    if (lastSearchPayload) renderGooglePayload(lastSearchPayload);
+  }
 
-    <!-- Hidden File Inputs -->
-    <input type="file" id="lock-img-input" accept="image/*" style="display:none">
-    <input type="file" id="menu-img-input" accept="image/*" style="display:none">
-    <input type="file" id="folder-img-input" accept="image/*" multiple style="display:none">
-    <input type="file" id="slate-img-input" accept="image/*" style="display:none">
+  async function resolveWikiTitle(query) {
+    // 1. Direct summary check
+    const directUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+    const directRes = await fetch(directUrl);
+    if (directRes.ok) {
+      const d = await directRes.json();
+      if (d.type !== 'disambiguation' && d.title) return d.title;
+    }
+    // 2. Search/typo fallback (e.g., "Vicram" -> "Vikram")
+    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
+    const sRes = await fetch(searchUrl);
+    if (sRes.ok) {
+      const sData = await sRes.json();
+      const first = sData?.query?.search?.[0]?.title;
+      if (first) return first;
+    }
+    return query;
+  }
 
-    <!-- Secret Top-Left Tap Zone (3 Taps for Settings) -->
-    <div id="secret-settings-zone"></div>
+  async function fetchWikiImages(title, fallbackThumb) {
+    const urls = [];
+    if (fallbackThumb) urls.push(fallbackThumb);
 
-    <!-- Peek Notification Banner -->
-    <div id="peek-notification">
-        <div class="notif-icon">G</div>
-        <div>
-            <div style="font-size:12px; opacity:0.7;">Google Search</div>
-            <div id="peek-text" style="font-size:16px; font-weight:700;">Waiting...</div>
-        </div>
-    </div>
+    try {
+      const q = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages|images&piprop=original|thumbnail&pithumbsize=1000&imlimit=12&format=json&origin=*`;
+      const res = await fetch(q);
+      const data = await res.json();
+      const pages = data?.query?.pages || {};
+      const page = Object.values(pages)[0];
+      if (page?.original?.source) urls.push(page.original.source);
+      if (page?.thumbnail?.source) urls.push(page.thumbnail.source);
 
-    <!-- 1. FAKE LOCK SCREEN -->
-    <div id="lock-screen" class="screen active">
-        <div id="lock-peek-zone"></div>
-        <div id="lock-time-box">
-            <div id="lock-clock">12:00</div>
-            <div id="lock-date">Saturday, December 26</div>
-        </div>
-        <div id="swipe-up-zone">
-            <div class="swipe-hint">Swipe up to unlock</div>
-            <div class="home-bar"></div>
-        </div>
-    </div>
+      const imageTitles = (page?.images || [])
+        .map(x => x.title)
+        .filter(t => /\.(jpe?g|png|webp)$/i.test(t) && !/logo|icon|flag|map|commons-logo|edit|symbol/i.test(t))
+        .slice(0, 8);
 
-    <!-- 2. FAKE MENU SCREEN -->
-    <div id="menu-screen" class="screen">
-        <div id="menu-center-swipe-zone"></div>
-        <div id="menu-gallery-zone"></div>
-    </div>
-
-    <!-- 3. FAKE GALLERY -->
-    <div id="gallery-screen" class="screen">
-        <div id="folders-view" style="display:flex; flex-direction:column; width:100%; height:100%;">
-            <div class="gallery-header">
-                <button class="btn-back" onclick="goToScreen('menu-screen')">←</button>
-                <h2>Gallery</h2>
-                <div style="font-size:11px; color:#888;">Double-tap to add</div>
-            </div>
-            <div class="folders-grid" id="folders-grid"></div>
-        </div>
-
-        <div id="folder-view">
-            <div class="gallery-header">
-                <button class="btn-back" onclick="closeFolder()">←</button>
-                <h2 id="active-folder-title">Folder</h2>
-                <div>
-                    <button class="btn-back" id="delete-selected-btn" style="display:none; color:#f44336;" onclick="deleteSelectedPhotos()">🗑</button>
-                    <button class="btn-back" id="add-photo-btn" onclick="triggerFolderUpload()">+</button>
-                </div>
-            </div>
-            <div class="photos-grid" id="photos-grid"></div>
-        </div>
-    </div>
-
-    <!-- Fullscreen Photo Viewer / Slate Canvas -->
-    <div id="photo-viewer">
-        <div class="viewer-header">
-            <button class="btn-back" onclick="closePhotoViewer()">←</button>
-            <span id="viewer-title" style="color:#fff; font-size:14px;">Photo</span>
-            <button class="btn-back" id="viewer-delete-btn" onclick="deleteCurrentPhoto()">🗑</button>
-        </div>
-        <div class="viewer-body">
-            <img id="viewer-img" style="display:none;">
-            <canvas id="slate-canvas" style="display:none;"></canvas>
-        </div>
-    </div>
-
-    <!-- 4. FAKE GOOGLE (AUDIENCE MODE) -->
-    <div id="google-screen" class="screen">
-        <div class="g-home" id="g-home">
-            <div class="g-logo">
-                <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
-            </div>
-            <div class="g-search-box">
-                <input type="text" id="g-input" placeholder="Search Google or type a URL" autocomplete="off">
-                <button class="g-search-btn" onclick="performFakeSearch()">🔍</button>
-            </div>
-            <div class="g-buttons">
-                <button onclick="performFakeSearch()">Google Search</button>
-                <button onclick="performFakeSearch()">I'm Feeling Lucky</button>
-            </div>
-        </div>
-
-        <div id="g-results">
-            <div class="g-res-header">
-                <div style="font-size:22px; font-weight:500;" onclick="resetGoogleHome()">
-                    <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
-                </div>
-                <div class="g-search-box" style="height:40px; flex:1;">
-                    <input type="text" id="g-res-input">
-                    <button class="g-search-btn" onclick="performFakeSearch(true)">🔍</button>
-                </div>
-            </div>
-            <div id="g-res-status" style="font-size:12px; color:#70757a; margin-bottom:12px;">About 12,400,000 results (0.34 seconds)</div>
-            <div class="g-res-images" id="g-res-images"></div>
-            <div id="g-wiki-container"></div>
-        </div>
-    </div>
-
-    <!-- 5. SECRET SETTINGS MODAL -->
-    <div id="settings-modal">
-        <div class="set-header">
-            <h3>⚙ Mentalist Settings</h3>
-            <button class="set-btn danger" onclick="closeSettings()">Close</button>
-        </div>
-
-        <div class="set-group">
-            <div class="set-row">
-                <span>1. Lock Screen Image</span>
-                <button class="set-btn" onclick="document.getElementById('lock-img-input').click()">Choose Gallery</button>
-            </div>
-            <div class="set-row">
-                <span>2. Menu Screen Image</span>
-                <button class="set-btn" onclick="document.getElementById('menu-img-input').click()">Choose Gallery</button>
-            </div>
-        </div>
-
-        <div class="set-group">
-            <div class="set-row">
-                <span>3. Live Notification</span>
-                <button class="set-btn primary" id="toggle-notif-btn" onclick="toggleSetting('notifEnabled')">ON</button>
-            </div>
-            <div class="set-row">
-                <span>4. Slate Prediction</span>
-                <button class="set-btn primary" id="toggle-slate-btn" onclick="toggleSetting('slateEnabled')">ON</button>
-            </div>
-            <div class="set-row">
-                <span>Surface Ink Mode</span>
-                <select id="slate-ink-mode" onchange="updateSlateStyle()">
-                    <option value="slate">Slate (White Chalk)</option>
-                    <option value="paper">Paper (Black Sketch Pen)</option>
-                </select>
-            </div>
-            <div class="set-row">
-                <span>5. Slate Font</span>
-                <select id="slate-font-select" onchange="updateSlateStyle()">
-                    <option value="'Permanent Marker', cursive">Bold Marker</option>
-                    <option value="'Caveat', cursive">Natural Handwriting</option>
-                    <option value="'Kalam', cursive">Sketch / Chalk Style</option>
-                </select>
-            </div>
-            <div class="set-row">
-                <span>6. Slate Letter Alignment</span>
-                <select id="slate-align-select" onchange="updateSlateStyle()">
-                    <option value="center">Center</option>
-                    <option value="left">Left</option>
-                    <option value="right">Right</option>
-                </select>
-            </div>
-            <div class="set-row">
-                <span>Slate Vertical Pos (Y%)</span>
-                <input type="range" id="slate-y-range" min="15" max="85" value="55" oninput="updateSlateStyle()">
-            </div>
-            <div class="set-row">
-                <span>Slate Font Size</span>
-                <input type="range" id="slate-size-range" min="25" max="90" value="52" oninput="updateSlateStyle()">
-            </div>
-            <div class="set-row">
-                <span>7. Prediction Photo Reset</span>
-                <button class="set-btn danger" onclick="resetPredictionPhoto()">Reset Photo</button>
-            </div>
-        </div>
-
-        <div class="set-group">
-            <div style="font-size:13px; margin-bottom:6px; color:#ccc;">Sync Channel ID (Audience & Mentalist same ID)</div>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="sync-id-input" style="flex:1;" onchange="saveSyncId()">
-                <button class="set-btn primary" onclick="copyAudienceLink()">Copy Link</button>
-            </div>
-            <div class="audience-link-box" id="audience-link-display"></div>
-        </div>
-    </div>
-
-    <script>
-        const FOLDERS = ['camera', 'photos', 'screenshot', 'documents', 'videos', 'facebook', 'whatsapp', 'Pradiction'];
-        let currentFolder = null;
-        let selectedPhotoIndices = new Set();
-        let currentViewingIndex = null;
-        let lastPrediction = "MOHANLAL";
-
-        let settings = JSON.parse(localStorage.getItem('m_settings')) || {
-            notifEnabled: true,
-            slateEnabled: true,
-            inkMode: "slate", // "slate" = white text, "paper" = black sketch pen
-            slateFont: "'Permanent Marker', cursive",
-            slateAlign: "center",
-            slateY: 55,
-            slateSize: 52,
-            syncId: "ajayan_mentalism_2026",
-            lockBg: "",
-            menuBg: "",
-            slateBg: ""
-        };
-
-        let galleryData = JSON.parse(localStorage.getItem('m_gallery')) || {};
-        FOLDERS.forEach(f => { if (!galleryData[f]) galleryData[f] = []; });
-
-        window.onload = function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const mode = urlParams.get('mode');
-            const urlChannel = urlParams.get('ch');
-            if (urlChannel) {
-                settings.syncId = urlChannel;
-                saveSettings();
-            }
-
-            if (mode === 'google') {
-                goToScreen('google-screen');
-            } else {
-                applyBackgrounds();
-                updateClock();
-                setInterval(updateClock, 1000);
-                startListeningForPredictions();
-                renderFolders();
-            }
-            initSettingsUI();
-        };
-
-        function goToScreen(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-        }
-
-        function updateClock() {
-            const now = new Date();
-            let hours = now.getHours();
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            hours = hours % 12 || 12;
-            document.getElementById('lock-clock').textContent = `${hours}:${minutes}`;
-            const options = { weekday: 'long', month: 'long', day: 'numeric' };
-            document.getElementById('lock-date').textContent = now.toLocaleDateString('en-US', options);
-        }
-
-        // Gestures
-        let touchStartY = 0;
-        document.getElementById('swipe-up-zone').addEventListener('touchstart', e => {
-            touchStartY = e.touches[0].clientY;
+      if (imageTitles.length) {
+        const infoUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(imageTitles.join('|'))}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+        const infoRes = await fetch(infoUrl);
+        const infoData = await infoRes.json();
+        const infoPages = Object.values(infoData?.query?.pages || {});
+        infoPages.forEach(p => {
+          const u = p?.imageinfo?.[0]?.url;
+          if (u) urls.push(u);
         });
-        document.getElementById('swipe-up-zone').addEventListener('touchend', e => {
-            if (touchStartY - e.changedTouches[0].clientY > 40) goToScreen('menu-screen');
+      }
+    } catch (_) {}
+
+    // Fallback to Wikimedia Commons search if still thin
+    if (urls.length < 3) {
+      try {
+        const cUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(title)}&gsrlimit=8&prop=imageinfo&iiprop=url&format=json&origin=*`;
+        const cRes = await fetch(cUrl);
+        const cData = await cRes.json();
+        Object.values(cData?.query?.pages || {}).forEach(p => {
+          const u = p?.imageinfo?.[0]?.url;
+          if (u && /\.(jpe?g|png|webp)$/i.test(u)) urls.push(u);
         });
+      } catch (_) {}
+    }
 
-        let menuStartY = 0;
-        document.getElementById('menu-center-swipe-zone').addEventListener('touchstart', e => {
-            menuStartY = e.touches[0].clientY;
-        });
-        document.getElementById('menu-center-swipe-zone').addEventListener('touchend', e => {
-            if (Math.abs(e.changedTouches[0].clientY - menuStartY) > 50) goToScreen('lock-screen');
-        });
+    return [...new Set(urls)];
+  }
 
-        addLongPress(document.getElementById('menu-gallery-zone'), 600, () => {
-            renderFolders();
-            goToScreen('gallery-screen');
-        });
+  async function performFakeSearch(fromResults = false) {
+    const inputEl = fromResults ? document.getElementById('g-res-input') : document.getElementById('g-input');
+    const query = (inputEl.value || '').trim();
+    if (!query) return;
 
-        addLongPress(document.getElementById('lock-peek-zone'), 600, () => {
-            if (settings.notifEnabled) showPeekNotification(lastPrediction);
-        });
+    document.getElementById('g-home').style.display = 'none';
+    document.getElementById('g-results').style.display = 'block';
+    document.getElementById('g-res-input').value = query;
+    document.getElementById('g-results').innerHTML = `
+      <div class="g-topbar">
+        <div class="g-logo-row">
+          <div class="g-logo-sm" onclick="resetGoogleHome()">
+            <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+          </div>
+          <div class="g-avatar">A</div>
+        </div>
+        <div class="g-search-box">
+          <input type="text" id="g-res-input-live" value="${query.replace(/"/g, '&quot;')}" autocomplete="off">
+          <button class="g-search-btn" onclick="performFakeSearchFromLive()">🔍</button>
+        </div>
+      </div>
+      <div class="g-tabs">
+        <div class="g-tab active" data-tab="All" onclick="setGoogleTab('All')">All</div>
+        <div class="g-tab" data-tab="Images" onclick="setGoogleTab('Images')">Images</div>
+        <div class="g-tab" data-tab="News" onclick="setGoogleTab('News')">News</div>
+        <div class="g-tab" data-tab="Videos" onclick="setGoogleTab('Videos')">Videos</div>
+      </div>
+      <div class="g-loc-bar"><span>📍 Kerala, India</span><span>Loading...</span></div>
+      <div style="padding:20px;color:#5f6368;">Searching Google...</div>
+    `;
 
-        let tapCount = 0, tapTimer = null;
-        document.getElementById('secret-settings-zone').addEventListener('click', () => {
-            tapCount++;
-            clearTimeout(tapTimer);
-            if (tapCount === 3) {
-                tapCount = 0;
-                openSettings();
-            } else {
-                tapTimer = setTimeout(() => tapCount = 0, 500);
-            }
-        });
+    // Instant peek sync to mentalist
+    fetch(`https://ntfy.sh/${settings.syncId}`, { method: 'POST', body: query }).catch(() => {});
 
-        function addLongPress(el, ms, callback) {
-            let timer;
-            el.addEventListener('touchstart', () => { timer = setTimeout(callback, ms); });
-            el.addEventListener('touchend', () => clearTimeout(timer));
-            el.addEventListener('touchmove', () => clearTimeout(timer));
-            el.addEventListener('mousedown', () => { timer = setTimeout(callback, ms); });
-            el.addEventListener('mouseup', () => clearTimeout(timer));
-        }
+    const title = await resolveWikiTitle(query);
+    let summary = null;
+    try {
+      const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+      if (r.ok) summary = await r.json();
+    } catch (_) {}
 
-        // Real-time Sync
-        function startListeningForPredictions() {
-            const url = `https://ntfy.sh/${settings.syncId}/sse`;
-            const evtSource = new EventSource(url);
-            evtSource.onmessage = function(e) {
-                try {
-                    const data = JSON.parse(e.data);
-                    if (data.event === 'message' && data.message) {
-                        lastPrediction = data.message.trim();
-                        if (settings.notifEnabled) showPeekNotification(lastPrediction);
-                        if (document.getElementById('photo-viewer').style.display === 'flex' && currentFolder === 'Pradiction') {
-                            drawSlateImage();
-                        }
-                    }
-                } catch(err) {}
-            };
-        }
+    const images = await fetchWikiImages(title, summary?.originalimage?.source || summary?.thumbnail?.source || '');
 
-        function showPeekNotification(text) {
-            document.getElementById('peek-text').textContent = text;
-            const banner = document.getElementById('peek-notification');
-            banner.classList.add('show');
-            setTimeout(() => banner.classList.remove('show'), 3500);
-        }
+    let relatedResults = [];
+    try {
+      const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title)}&srlimit=5&format=json&origin=*`);
+      const sd = await sr.json();
+      relatedResults = (sd?.query?.search || []).map(item => ({
+        title: item.title,
+        snippet: (item.snippet || '').replace(/<[^>]+>/g, ''),
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`
+      }));
+    } catch (_) {}
 
-        // Fake Google Search
-        async function performFakeSearch(fromResults = false) {
-            const query = (fromResults ? document.getElementById('g-res-input').value : document.getElementById('g-input').value).trim();
-            if (!query) return;
+    lastSearchPayload = {
+      query,
+      title: summary?.title || title,
+      description: summary?.description || 'Public figure / Search result',
+      extract: summary?.extract || `Information and photos related to ${title}.`,
+      images,
+      relatedResults
+    };
+    renderGooglePayload(lastSearchPayload);
+  }
 
-            document.getElementById('g-home').style.display = 'none';
-            document.getElementById('g-results').style.display = 'block';
-            document.getElementById('g-res-input').value = query;
+  function performFakeSearchFromLive() {
+    const val = document.getElementById('g-res-input-live')?.value || '';
+    document.getElementById('g-input').value = val;
+    performFakeSearch(false);
+  }
 
-            fetch(`https://ntfy.sh/${settings.syncId}`, { method: 'POST', body: query }).catch(() => {});
+  function renderGooglePayload(p) {
+    const container = document.getElementById('g-results');
+    const hero = p.images[0] || '';
+    const sides = p.images.slice(1, 5);
 
-            const imgContainer = document.getElementById('g-res-images');
-            const wikiContainer = document.getElementById('g-wiki-container');
-            imgContainer.innerHTML = '<div style="padding:10px; color:#666;">Loading images...</div>';
-            wikiContainer.innerHTML = '';
+    const topBarHtml = `
+      <div class="g-topbar">
+        <div class="g-logo-row">
+          <div class="g-logo-sm" onclick="resetGoogleHome()">
+            <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+          </div>
+          <div class="g-avatar">A</div>
+        </div>
+        <div class="g-search-box">
+          <input type="text" id="g-res-input-live" value="${p.query.replace(/"/g, '&quot;')}" autocomplete="off">
+          <button class="g-search-btn" onclick="performFakeSearchFromLive()">🔍</button>
+        </div>
+      </div>
+      <div class="g-tabs">
+        ${['All', 'Images', 'News', 'Videos'].map(t =>
+          `<div class="g-tab ${currentGoogleTab === t ? 'active' : ''}" data-tab="${t}" onclick="setGoogleTab('${t}')">${t}</div>`
+        ).join('')}
+      </div>
+      <div class="g-loc-bar"><span>📍 Kerala, India</span><span>About 18,400,000 results</span></div>
+    `;
 
-            try {
-                const wikiRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
-                if (wikiRes.ok) {
-                    const data = await wikiRes.json();
-                    let imgsHtml = '';
-                    if (data.originalimage && data.originalimage.source) imgsHtml += `<img src="${data.originalimage.source}">`;
-                    if (data.thumbnail && data.thumbnail.source) imgsHtml += `<img src="${data.thumbnail.source}">`;
-                    imgContainer.innerHTML = imgsHtml || '';
+    if (currentGoogleTab === 'Images') {
+      container.innerHTML = topBarHtml + `
+        <div class="g-images-grid">
+          ${p.images.map(src => `<img src="${src}" loading="lazy" onerror="this.style.display='none'">`).join('')}
+        </div>
+      `;
+      return;
+    }
 
-                    wikiContainer.innerHTML = `
-                        <div class="g-wiki-card">
-                            <div style="font-size:12px; color:#202124; margin-bottom:4px;">https://en.wikipedia.org › wiki › ${query}</div>
-                            <h3>${data.title}</h3>
-                            <p>${data.extract || ''}</p>
-                        </div>
-                    `;
-                } else {
-                    imgContainer.innerHTML = '';
-                    wikiContainer.innerHTML = `<div class="g-wiki-card"><h3>${query}</h3><p>Search results for ${query}.</p></div>`;
-                }
-            } catch (e) {
-                wikiContainer.innerHTML = `<div class="g-wiki-card"><h3>${query}</h3><p>Web results for ${query}.</p></div>`;
-            }
-        }
+    const mediaStrip = p.images.length ? `
+      <div class="g-media-strip">
+        ${hero ? `<img class="g-hero-img" src="${hero}" onerror="this.style.display='none'">` : ''}
+        ${sides.map(src => `<img class="g-side-img" src="${src}" loading="lazy" onerror="this.style.display='none'">`).join('')}
+      </div>
+    ` : '';
 
-        function resetGoogleHome() {
-            document.getElementById('g-home').style.display = 'flex';
-            document.getElementById('g-results').style.display = 'none';
-            document.getElementById('g-input').value = '';
-        }
+    const webList = (p.relatedResults || []).map(r => `
+      <div class="g-web-result">
+        <div class="g-web-url">${r.url}</div>
+        <div class="g-web-title">${r.title}</div>
+        <div class="g-web-snippet">${r.snippet}</div>
+      </div>
+    `).join('');
 
-        // Gallery
-        function renderFolders() {
-            const grid = document.getElementById('folders-grid');
-            grid.innerHTML = '';
-            FOLDERS.forEach(folder => {
-                const count = folder === 'Pradiction' ? (settings.slateBg ? 1 : 0) : galleryData[folder].length;
-                const thumb = folder === 'Pradiction' ? (settings.slateBg || '') : (galleryData[folder][0] || '');
-
-                const card = document.createElement('div');
-                card.className = 'folder-card';
-                card.innerHTML = `
-                    <div class="folder-thumb" style="${thumb ? `background-image:url('${thumb}')` : ''}">${thumb ? '' : '📁'}</div>
-                    <div class="folder-info">
-                        <span class="folder-name">${folder}</span>
-                        <span class="folder-count">${count}</span>
-                    </div>
-                `;
-                card.onclick = () => openFolder(folder);
-                card.ondblclick = (e) => {
-                    e.stopPropagation();
-                    if (folder === 'Pradiction') document.getElementById('slate-img-input').click();
-                    else { currentFolder = folder; triggerFolderUpload(); }
-                };
-                grid.appendChild(card);
-            });
-        }
-
-        function openFolder(folder) {
-            currentFolder = folder;
-            selectedPhotoIndices.clear();
-            document.getElementById('active-folder-title').textContent = folder;
-            document.getElementById('add-photo-btn').style.display = folder === 'Pradiction' ? 'none' : 'inline-block';
-            document.getElementById('folders-view').style.display = 'none';
-            document.getElementById('folder-view').style.display = 'flex';
-            renderPhotosGrid();
-        }
-
-        function closeFolder() {
-            document.getElementById('folder-view').style.display = 'none';
-            document.getElementById('folders-view').style.display = 'flex';
-            renderFolders();
-        }
-
-        function renderPhotosGrid() {
-            const grid = document.getElementById('photos-grid');
-            grid.innerHTML = '';
-            document.getElementById('delete-selected-btn').style.display = selectedPhotoIndices.size > 0 ? 'inline-block' : 'none';
-
-            if (currentFolder === 'Pradiction') {
-                if (!settings.slateBg) {
-                    const uploadBox = document.createElement('div');
-                    uploadBox.className = 'photo-item';
-                    uploadBox.style.cssText = 'background:#252525; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#aaa; font-size:12px; text-align:center; padding:10px; border:2px dashed #555;';
-                    uploadBox.innerHTML = '<span style="font-size:28px;">+</span><br>Tap to Upload Photo';
-                    uploadBox.onclick = () => document.getElementById('slate-img-input').click();
-                    grid.appendChild(uploadBox);
-                } else {
-                    const item = document.createElement('div');
-                    item.className = 'photo-item';
-                    item.style.backgroundImage = `url('${settings.slateBg}')`;
-                    item.onclick = () => openSlateViewer();
-                    addLongPress(item, 600, () => document.getElementById('slate-img-input').click());
-                    grid.appendChild(item);
-                }
-                return;
-            }
-
-            galleryData[currentFolder].forEach((imgData, idx) => {
-                const item = document.createElement('div');
-                item.className = 'photo-item' + (selectedPhotoIndices.has(idx) ? ' selected' : '');
-                item.style.backgroundImage = `url('${imgData}')`;
-                item.onclick = () => {
-                    if (selectedPhotoIndices.size > 0) toggleSelectPhoto(idx);
-                    else openNormalPhoto(idx);
-                };
-                addLongPress(item, 500, () => toggleSelectPhoto(idx));
-                grid.appendChild(item);
-            });
-        }
-
-        function toggleSelectPhoto(idx) {
-            if (selectedPhotoIndices.has(idx)) selectedPhotoIndices.delete(idx);
-            else selectedPhotoIndices.add(idx);
-            renderPhotosGrid();
-        }
-
-        function deleteSelectedPhotos() {
-            galleryData[currentFolder] = galleryData[currentFolder].filter((_, i) => !selectedPhotoIndices.has(i));
-            selectedPhotoIndices.clear();
-            saveGallery();
-            renderPhotosGrid();
-        }
-
-        function openNormalPhoto(idx) {
-            currentViewingIndex = idx;
-            document.getElementById('viewer-img').src = galleryData[currentFolder][idx];
-            document.getElementById('viewer-img').style.display = 'block';
-            document.getElementById('slate-canvas').style.display = 'none';
-            document.getElementById('viewer-delete-btn').style.display = 'inline-block';
-            document.getElementById('viewer-title').textContent = currentFolder;
-            document.getElementById('photo-viewer').style.display = 'flex';
-        }
-
-        function openSlateViewer() {
-            if (!settings.slateBg) return;
-            document.getElementById('viewer-img').style.display = 'none';
-            document.getElementById('slate-canvas').style.display = 'block';
-            document.getElementById('viewer-delete-btn').style.display = 'none';
-            document.getElementById('viewer-title').textContent = 'Pradiction';
-            document.getElementById('photo-viewer').style.display = 'flex';
-            drawSlateImage();
-        }
-
-        function drawSlateImage() {
-            if (!settings.slateBg) return;
-            const canvas = document.getElementById('slate-canvas');
-            const ctx = canvas.getContext('2d');
-            const img = new Image();
-            img.onload = function() {
-                canvas.width = img.width;
-                canvas.height = img.height;
-                ctx.drawImage(img, 0, 0);
-
-                if (settings.slateEnabled && lastPrediction) {
-                    const fontSize = Math.round((settings.slateSize / 500) * canvas.width);
-                    const text = lastPrediction.toUpperCase();
-                    let x = canvas.width / 2;
-                    if (settings.slateAlign === 'left') x = canvas.width * 0.18;
-                    if (settings.slateAlign === 'right') x = canvas.width * 0.82;
-                    const y = (settings.slateY / 100) * canvas.height;
-
-                    ctx.font = `bold ${fontSize}px ${settings.slateFont}`;
-                    ctx.textAlign = settings.slateAlign;
-                    ctx.textBaseline = "middle";
-
-                    if (settings.inkMode === 'paper') {
-                        // Black Sketch Pen on Paper
-                        ctx.fillStyle = "rgba(18, 18, 20, 0.92)";
-                        ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
-                        ctx.shadowBlur = 2;
-                        ctx.shadowOffsetX = 1;
-                        ctx.shadowOffsetY = 1;
-                        ctx.fillText(text, x, y);
-                        ctx.strokeStyle = "rgba(18, 18, 20, 0.35)";
-                        ctx.lineWidth = Math.max(1, fontSize * 0.02);
-                        ctx.strokeText(text, x, y);
-                    } else {
-                        // White Chalk / Marker on Slate
-                        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
-                        ctx.shadowColor = "rgba(255, 255, 255, 0.25)";
-                        ctx.shadowBlur = 5;
-                        ctx.shadowOffsetX = 0;
-                        ctx.shadowOffsetY = 0;
-                        ctx.fillText(text, x, y);
-                    }
-                }
-            };
-            img.src = settings.slateBg;
-        }
-
-        function closePhotoViewer() { document.getElementById('photo-viewer').style.display = 'none'; }
-
-        function deleteCurrentPhoto() {
-            if (currentViewingIndex !== null) {
-                galleryData[currentFolder].splice(currentViewingIndex, 1);
-                saveGallery();
-                closePhotoViewer();
-                renderPhotosGrid();
-            }
-        }
-
-        function triggerFolderUpload() { document.getElementById('folder-img-input').click(); }
-
-        document.getElementById('folder-img-input').addEventListener('change', function(e) {
-            const files = Array.from(e.target.files);
-            files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    galleryData[currentFolder].push(ev.target.result);
-                    saveGallery();
-                    if (document.getElementById('folder-view').style.display === 'flex') renderPhotosGrid();
-                    else renderFolders();
-                };
-                reader.readAsDataURL(file);
-            });
-            e.target.value = '';
-        });
-
-        document.getElementById('lock-img-input').addEventListener('change', e => {
-            readBgFile(e.target.files[0], data => { settings.lockBg = data; saveSettings(); applyBackgrounds(); });
-        });
-        document.getElementById('menu-img-input').addEventListener('change', e => {
-            readBgFile(e.target.files[0], data => { settings.menuBg = data; saveSettings(); applyBackgrounds(); });
-        });
-        document.getElementById('slate-img-input').addEventListener('change', e => {
-            readBgFile(e.target.files[0], data => {
-                settings.slateBg = data;
-                saveSettings();
-                renderFolders();
-                if (currentFolder === 'Pradiction') renderPhotosGrid();
-            });
-        });
-
-        function readBgFile(file, cb) {
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => cb(ev.target.result);
-            reader.readAsDataURL(file);
-        }
-
-        function applyBackgrounds() {
-            if (settings.lockBg) document.getElementById('lock-screen').style.backgroundImage = `url('${settings.lockBg}')`;
-            if (settings.menuBg) document.getElementById('menu-screen').style.backgroundImage = `url('${settings.menuBg}')`;
-        }
-
-        // Settings
-        function initSettingsUI() {
-            document.getElementById('toggle-notif-btn').textContent = settings.notifEnabled ? 'ON' : 'OFF';
-            document.getElementById('toggle-slate-btn').textContent = settings.slateEnabled ? 'ON' : 'OFF';
-            document.getElementById('slate-ink-mode').value = settings.inkMode;
-            document.getElementById('slate-font-select').value = settings.slateFont;
-            document.getElementById('slate-align-select').value = settings.slateAlign;
-            document.getElementById('slate-y-range').value = settings.slateY;
-            document.getElementById('slate-size-range').value = settings.slateSize;
-            document.getElementById('sync-id-input').value = settings.syncId;
-            updateAudienceLinkDisplay();
-        }
-
-        function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
-        function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
-
-        function toggleSetting(key) {
-            settings[key] = !settings[key];
-            saveSettings();
-            initSettingsUI();
-        }
-
-        function updateSlateStyle() {
-            settings.inkMode = document.getElementById('slate-ink-mode').value;
-            settings.slateFont = document.getElementById('slate-font-select').value;
-            settings.slateAlign = document.getElementById('slate-align-select').value;
-            settings.slateY = parseInt(document.getElementById('slate-y-range').value);
-            settings.slateSize = parseInt(document.getElementById('slate-size-range').value);
-            saveSettings();
-            if (document.getElementById('photo-viewer').style.display === 'flex' && currentFolder === 'Pradiction') {
-                drawSlateImage();
-            }
-        }
-
-        function resetPredictionPhoto() {
-            settings.slateBg = "";
-            settings.slateY = 55;
-            settings.slateSize = 52;
-            saveSettings();
-            initSettingsUI();
-            renderFolders();
-            if (currentFolder === 'Pradiction') renderPhotosGrid();
-            alert("Prediction photo cleared!");
-        }
-
-        function saveSyncId() {
-            settings.syncId = document.getElementById('sync-id-input').value.trim() || "ajayan_mentalism_2026";
-            saveSettings();
-            updateAudienceLinkDisplay();
-        }
-
-        function updateAudienceLinkDisplay() {
-            const base = window.location.href.split('?')[0];
-            document.getElementById('audience-link-display').textContent = `${base}?mode=google&ch=${encodeURIComponent(settings.syncId)}`;
-        }
-
-        function copyAudienceLink() {
-            const link = document.getElementById('audience-link-display').textContent;
-            navigator.clipboard.writeText(link).then(() => alert("Audience Link Copied!"));
-        }
-
-        function saveSettings() { localStorage.setItem('m_settings', JSON.stringify(settings)); }
-        function saveGallery() { localStorage.setItem('m_gallery', JSON.stringify(galleryData)); }
-    </script>
-</body>
-</html>
+    container.innerHTML = topBarHtml + `
+      <div class="g-panel">
+        <div class="g-panel-title">${p.title}</div>
+        <div class="g-panel-sub">${p.description}</div>
+        ${mediaStrip}
+        <div class="g-cards-row">
+          <div class="g-mini-card"><div class="k">Overview</div><div class="v">${p.title}</div></div>
+          <div class="g-mini-card"><div class="k">Category</div><div class="v">${p.description}</div></div>
+        </div>
+        <p style="margin-top:12px;font-size:14px;line-height:1.55;color:#3c4043;">${p.extract}</p>
+      </div>
+      ${webList}
+    `;
+  }
+</script>
